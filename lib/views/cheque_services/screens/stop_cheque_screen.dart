@@ -1,0 +1,575 @@
+/*
+ * Created on Sun Oct 06 2024
+ *
+ * Author Name : Arifur Rahaman, C2951
+ * Copyright (c) 2024 Mutual Trust Bank PLC.
+ */
+
+import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mtb_smart_banking/generated/l10n.dart';
+import 'package:mtb_smart_banking/res/color/app_color.dart';
+import 'package:mtb_smart_banking/res/constants/otp_purpose_typeId_constants.dart';
+import 'package:mtb_smart_banking/res/extentions/extentions.dart';
+import 'package:mtb_smart_banking/res/string/text_styles.dart';
+import 'package:mtb_smart_banking/res/util/app_helper.dart';
+import 'package:mtb_smart_banking/res/util/connection_status.dart';
+import 'package:mtb_smart_banking/res/util/size_config.dart';
+import 'package:mtb_smart_banking/res/widget/button_primary.dart';
+import 'package:mtb_smart_banking/res/widget/common_widget.dart';
+import 'package:mtb_smart_banking/res/widget/form_field_style.dart';
+import 'package:mtb_smart_banking/views/auth/model/verify_otp.dart';
+import 'package:mtb_smart_banking/views/card_limit_upgration/widgets/trailing_down_arrow_widget.dart';
+import 'package:mtb_smart_banking/views/cheque_services/model/cheque_leaf_list_dom.dart';
+import 'package:mtb_smart_banking/views/cheque_services/model/stop_cheque_request_dom.dart';
+import 'package:mtb_smart_banking/views/cheque_services/profiders/cheque_service_provider.dart';
+import 'package:mtb_smart_banking/views/cheque_services/viewodels/cheque_sevice_viewmodel.dart';
+import 'package:mtb_smart_banking/views/cheque_services/widgets/account_cheque_book_selection_widget.dart';
+import 'package:mtb_smart_banking/views/cheque_services/widgets/own_account_card_selection_widget.dart';
+import 'package:mtb_smart_banking/views/model/personal_info/personal_data.dart';
+import 'package:mtb_smart_banking/views/otp_input/otp_input_widgets.dart';
+import 'package:mtb_smart_banking/views/password/models/SuccessFailedDom.dart';
+import 'package:mtb_smart_banking/views/school_fees/model/send_otp_model.dart';
+import 'package:mtb_smart_banking/views/school_fees/view_model/school_fees_view_model.dart';
+import 'package:mtb_smart_banking/views/theme/provider/theme_constant.dart';
+import 'package:mtb_smart_banking/views/transfer/commons/own_account_card_transfer_common_widgets.dart';
+import 'package:tuple/tuple.dart';
+
+final showChequeLefReasonWidget = StateProvider((ref) => false);
+
+class StopChequeScreen extends ConsumerStatefulWidget {
+  const StopChequeScreen({super.key});
+
+  @override
+  ConsumerState<ConsumerStatefulWidget> createState() =>
+      _StopChequeScreenState();
+}
+
+class _StopChequeScreenState extends ConsumerState<StopChequeScreen>
+    implements
+        AccountCardSelectionCallback,
+        AccountCardChequeSelectionCallback,
+        OTPInputWidgetCallback {
+  final selectedAccountCardNumber = StateProvider((ref) => '');
+
+  final selectedChequeLeafPosition = StateProvider<int>((ref) {
+    return -1;
+  });
+  final selectedStopChequePosition = StateProvider<int>((ref) {
+    return -1;
+  });
+  final chequeLeafNo = StateProvider((ref) => '');
+  final stopChequeReason = StateProvider((ref) => '');
+  final stopChequeReasonCode = StateProvider((ref) => '');
+
+  String selectedAccCardType = '';
+  String selectedAccCardChequebook = '';
+  List<ChequeBookLeafDetails> chequeBookLeafList = [];
+  List<ChequeStopReasons> chequeStopReasonsList = [];
+
+  late OverlayEntry loader;
+  String userOtpRefCode = '';
+
+  @override
+  void initState() {
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      loader = AppHelper.overlayLoader(context);
+    });
+    super.initState();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final chequeLeafNoLbl = ref.watch(chequeLeafNo);
+    final stopChequeReasonLbl = ref.watch(stopChequeReason);
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness:
+            Theme.of(context).extension<CustomThemes>()?.themeMode ??
+                Brightness.light,
+        statusBarBrightness:
+            Theme.of(context).extension<CustomThemes>()?.themeMode ??
+                Brightness.light,
+      ),
+      child: Scaffold(
+        backgroundColor:
+            Theme.of(context).extension<CustomThemes>()?.backgroundColor ??
+                Colors.white,
+        body: Column(
+          children: [
+            extendedAppbar(context, 'Stop Cheque', false),
+            Expanded(
+              child: Column(
+                children: [
+                  Expanded(
+                    child: SingleChildScrollView(
+                      child: Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: Column(
+                          children: [
+                            OwnAccountCardSelectionWidget(
+                                serviceType: 'CHEQUEBOOK', callback: this),
+                            AccountChequeBookSelectionWidget(
+                              callback: this,
+                            ),
+                            Visibility(
+                              visible: ref.watch(showChequeLefReasonWidget),
+                              child: Container(
+                                padding: const EdgeInsets.all(8.0),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    widgetTitle(
+                                        context, 'Select Cheque Book Leaf'),
+                                    InkWell(
+                                      onTap: () =>
+                                          {showChequeLeafBottomSheet()},
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            vertical: 8.0),
+                                        decoration: CustomStyle.of(context)
+                                            .getCBoxdecortion(),
+                                        child: Row(
+                                          children: [
+                                            Expanded(
+                                              child: Padding(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                        horizontal: 8.0),
+                                                child: Text(
+                                                  chequeLeafNoLbl.isEmpty
+                                                      ? 'Select Cheque Leaf'
+                                                      : chequeLeafNoLbl,
+                                                  style: textSmall.copyWith(
+                                                      color: Theme.of(context)
+                                                              .extension<
+                                                                  CustomThemes>()
+                                                              ?.textPrimary ??
+                                                          Theme.of(context)
+                                                              .colorScheme
+                                                              .primary),
+                                                ),
+                                              ),
+                                            ),
+                                            const TrailingDownArrorWidget()
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(
+                                      height: minHeight,
+                                    ),
+                                    widgetTitle(
+                                        context, 'Select Stop Cheque Reason'),
+                                    InkWell(
+                                      onTap: () =>
+                                          {showStopChequeReasonBottomSheet()},
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            vertical: 8.0),
+                                        decoration: CustomStyle.of(context)
+                                            .getCBoxdecortion(),
+                                        child: Row(
+                                          children: [
+                                            Expanded(
+                                              child: Padding(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                        horizontal: 8.0),
+                                                child: Text(
+                                                  stopChequeReasonLbl.isEmpty
+                                                      ? 'Select Reason'
+                                                      : stopChequeReasonLbl,
+                                                  style: textSmall.copyWith(
+                                                      color: Theme.of(context)
+                                                              .extension<
+                                                                  CustomThemes>()
+                                                              ?.textPrimary ??
+                                                          Theme.of(context)
+                                                              .colorScheme
+                                                              .primary),
+                                                ),
+                                              ),
+                                            ),
+                                            const TrailingDownArrorWidget()
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            )
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(
+                    height: minHeight,
+                  ),
+                  CustomButton(
+                    onPressed: () {
+                      final validationResponse = _validateRequestParams();
+                      if (validationResponse.item1) {
+                        generateOTPForStopCheque();
+                      } else {
+                        AppHelper.showSnackbar(
+                            context, validationResponse.item2);
+                      }
+                    },
+                    text: S.of(context).next,
+                  )
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  ////Get Chequebooks Leaf List
+  Future<void> getAccountCardChebookLeafList(context) async {
+    bool connectionStatus =
+        await ConnectionStatusSingleton.getInstance().checkConnection();
+    if (!connectionStatus) {
+      if (context.mounted) {
+        showCustomSnackBar(context, S.of(context).no_internet, isError: true);
+      }
+      return;
+    }
+    late OverlayEntry loader = AppHelper.overlayLoader(context);
+    AppHelper.showLoader(context, loader);
+    final chequeResponse = await ref.read(accountChequeLeafListProvider(Tuple2(
+            ref.read(selectedAccountCardNumber), selectedAccCardChequebook))
+        .future);
+    AppHelper.hideLoader(loader);
+    if (chequeResponse.globalResponse!.isValid! &&
+        chequeResponse.data != null) {
+      chequeBookLeafList.clear();
+      chequeStopReasonsList.clear();
+      chequeBookLeafList.addAll(chequeResponse.data!.chequeBookLeafDetails!);
+      chequeStopReasonsList.addAll(chequeResponse.data!.chequeStopReasons!);
+      ref.read(showChequeLefReasonWidget.notifier).state = true;
+      ref.read(chequeLeafNo.notifier).state = '';
+    } else {
+      showCustomSnackBar(context,
+          await chequeResponse.globalResponse!.executionMessage!.decrypted(),
+          isError: true);
+    }
+  }
+
+  //Show Cheque Leaf Selection Bottom Sheet
+  void showChequeLeafBottomSheet() {
+    final selectedRadio = ref.read(selectedChequeLeafPosition);
+    showModalBottomSheet(
+        context: context,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.only(
+            topLeft: Radius.circular(bottomSheetCornerRadiusSize),
+            topRight: Radius.circular(bottomSheetCornerRadiusSize),
+          ),
+        ),
+        builder: (BuildContext bc) {
+          return ClipRRect(
+            borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(bottomSheetCornerRadiusSize),
+                topRight: Radius.circular(bottomSheetCornerRadiusSize)),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const BottomSheetTitle(titleString: 'Select Cheque Book Leaf'),
+                Flexible(
+                  fit: FlexFit.loose,
+                  child: ListView.separated(
+                      separatorBuilder: (context, index) => const Divider(
+                            color: AppColor.lightGray,
+                          ),
+                      shrinkWrap: true,
+                      padding: const EdgeInsets.only(bottom: 44),
+                      itemCount: chequeBookLeafList.length,
+                      itemBuilder: (BuildContext context, int index) {
+                        ChequeBookLeafDetails singleCheque =
+                            chequeBookLeafList[index];
+                        return ListTile(
+                          trailing: Radio(
+                              value: index,
+                              groupValue: selectedRadio,
+                              activeColor:
+                                  Theme.of(context).colorScheme.primary,
+                              hoverColor: AppColor.gray,
+                              onChanged: null),
+                          title: Text(
+                            'Leaf No : ${singleCheque.leafNumber} (${singleCheque.status})',
+                            style: textSmall.copyWith(
+                                color: Theme.of(context)
+                                        .extension<CustomThemes>()
+                                        ?.textPrimary ??
+                                    Theme.of(context).colorScheme.primary),
+                          ),
+                          subtitle: Text(
+                            singleCheque.chequeAmount == 'N/A'
+                                ? ''
+                                : 'Amount : ${singleCheque.chequeAmount}',
+                            style: textMedium.copyWith(
+                                color: Theme.of(context)
+                                        .extension<CustomThemes>()
+                                        ?.textPrimary ??
+                                    Theme.of(context).colorScheme.primary),
+                          ),
+                          onTap: () {
+                            Navigator.pop(context);
+                            ref
+                                .read(selectedChequeLeafPosition.notifier)
+                                .state = index;
+                            ref.read(chequeLeafNo.notifier).state =
+                                singleCheque.leafNumber ?? '';
+                          },
+                        );
+                      }),
+                ),
+              ],
+            ),
+          );
+        });
+  }
+
+  //Show Stop Cheque Selection Bottom Sheet
+  void showStopChequeReasonBottomSheet() {
+    final selectedRadio = ref.read(selectedStopChequePosition);
+    showModalBottomSheet(
+        context: context,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.only(
+            topLeft: Radius.circular(bottomSheetCornerRadiusSize),
+            topRight: Radius.circular(bottomSheetCornerRadiusSize),
+          ),
+        ),
+        builder: (BuildContext bc) {
+          return ClipRRect(
+            borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(bottomSheetCornerRadiusSize),
+                topRight: Radius.circular(bottomSheetCornerRadiusSize)),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const BottomSheetTitle(titleString: 'Select Reason'),
+                Flexible(
+                  fit: FlexFit.loose,
+                  child: ListView.separated(
+                      separatorBuilder: (context, index) => const Divider(
+                            color: AppColor.lightGray,
+                          ),
+                      shrinkWrap: true,
+                      padding: const EdgeInsets.only(bottom: 44),
+                      itemCount: chequeStopReasonsList.length,
+                      itemBuilder: (BuildContext context, int index) {
+                        ChequeStopReasons singleCheque =
+                            chequeStopReasonsList[index];
+                        return ListTile(
+                          trailing: Radio(
+                              value: index,
+                              groupValue: selectedRadio,
+                              activeColor:
+                                  Theme.of(context).colorScheme.primary,
+                              hoverColor: AppColor.gray,
+                              onChanged: null),
+                          title: Text(
+                            singleCheque.keyName ?? '',
+                            style: textSmall.copyWith(
+                                color: Theme.of(context)
+                                        .extension<CustomThemes>()
+                                        ?.textPrimary ??
+                                    Theme.of(context).colorScheme.primary),
+                          ),
+                          onTap: () {
+                            Navigator.pop(context);
+                            ref.read(stopChequeReason.notifier).state =
+                                singleCheque.keyName ?? '';
+                            ref.read(stopChequeReasonCode.notifier).state =
+                                singleCheque.keyValue ?? '';
+                          },
+                        );
+                      }),
+                ),
+              ],
+            ),
+          );
+        });
+  }
+
+  //Validate Request Params
+  Tuple2<bool, String> _validateRequestParams() {
+    bool isValid = true;
+    if (ref.read(selectedAccountCardNumber).isEmpty) {
+      isValid = false;
+      return Tuple2(isValid, 'Select Account/Card Number');
+    }
+    if (ref.read(chequeLeafNo).isEmpty) {
+      isValid = false;
+      return Tuple2(isValid, 'Select Cheque Leaf No');
+    }
+    if (ref.read(stopChequeReason).isEmpty) {
+      isValid = false;
+      return Tuple2(isValid, 'Select Reason');
+    }
+
+    return Tuple2(isValid, '');
+  }
+
+  //Generate OTP For Stop Cheque
+  Future<void> generateOTPForStopCheque() async {
+    try {
+      if (!await ConnectionStatusSingleton.getInstance().checkConnection() &&
+          context.mounted) {
+        showCustomSnackBar(context, S.of(context).no_internet, isError: true);
+        return;
+      }
+      AppHelper.showLoader(context, loader);
+
+      SendOTPRes? response = await ref.read(feesGetOTPProvider(SendOTPData(
+              purpose: await OTPPurposeTypeIdConstants.stopChequeOtpPurpose
+                  .encrypted(),
+              oTPType: await '1'.encrypted(),
+              oTPId: await OTPPurposeTypeIdConstants.stopChequeOtpID
+                  .toString()
+                  .encrypted(),
+              isOTPForCardMobile: false,
+              isResent: false,
+              appsReferenceCode: await AppHelper.appsReferenceCode(),
+              oTPReferenceCode: "",
+              preTxn: null))
+          .future);
+      AppHelper.hideLoader(loader);
+
+      if (response != null && response.globalResponse!.isValid!) {
+        // AppHelper.of(context).showOTPBottomModal(this);
+        List<NameValuePairModel> transferData = [
+          NameValuePairModel(
+              name: 'Acc/Card No', value: ref.read(selectedAccountCardNumber)),
+          NameValuePairModel(
+            name: 'Cheque Book No',
+            value: selectedAccCardChequebook,
+          ),
+          NameValuePairModel(name: 'Leaf No', value: ref.read(chequeLeafNo)),
+          NameValuePairModel(name: 'Reason', value: ref.read(stopChequeReason))
+        ];
+        userOtpRefCode = response.data!.oTPReferenceCode!;
+
+        ref.read(progressProvider.notifier).state = 0.0;
+        ref.read(progressValueProvider.notifier).state = 120;
+        if (context.mounted) {
+          AppHelper.of(context)
+              .showOTPInputDialog(this, transferData, userOtpRefCode);
+        }
+      } else {
+        if (context.mounted) {
+          showCustomSnackBar(context, S.of(context).failed_process);
+        }
+      }
+    } catch (e) {
+      AppHelper.hideLoader(loader);
+    }
+  }
+
+  @override
+  void onAccountCardSelection(
+      String accountCardNo, String accountCard, String? cardAccountNum) {
+    selectedAccCardType = accountCard;
+    if (accountCard.toLowerCase() == 'account') {
+      ref.read(selectedAccountCardNumber.notifier).state = accountCardNo;
+      ref.read(selectedAccountCardForChequebook.notifier).state = accountCardNo;
+    } else {
+      ref.read(selectedAccountCardNumber.notifier).state = cardAccountNum ?? '';
+      ref.read(selectedAccountCardForChequebook.notifier).state =
+          cardAccountNum ?? '';
+    }
+  }
+
+  @override
+  void onAccountCardChequeSelection(String accountCardChequeNo) {
+    selectedAccCardChequebook = accountCardChequeNo;
+    ref.read(selectedAccountCardChequebook.notifier).state =
+        selectedAccCardChequebook;
+    getAccountCardChebookLeafList(context);
+  }
+
+  @override
+  void onCancelOTP() {}
+
+  @override
+  void onSubmitOTP(String value, String refCode) async {
+    bool connectionStatus =
+        await ConnectionStatusSingleton.getInstance().checkConnection();
+    try {
+      if (connectionStatus) {
+        // ignore: use_build_context_synchronously
+        AppHelper.showLoader(context, loader);
+
+        CommonGlobalResponse response = await ref.read(doStopChequeProvider(
+                StopChequeRequestData(
+                    accountNo:
+                        await ref.read(selectedAccountCardNumber).encrypted(),
+                    chequeLeafNo: await ref.read(chequeLeafNo).encrypted(),
+                    chequeStopReasonCode:
+                        await ref.read(stopChequeReasonCode).encrypted(),
+                    oTPServiceVerification: OTPServiceVerification(
+                        oTPGenerationReferenceCode: userOtpRefCode,
+                        purpose: await OTPPurposeTypeIdConstants
+                            .stopChequeOtpPurpose
+                            .encrypted(),
+                        userOTPValue: await value.encrypted())))
+            .future);
+
+        AppHelper.hideLoader(loader);
+
+        if (response.globalResponse!.isValid!) {
+          final data = SuccessFailedDom(
+              isSuccess: true,
+              title: 'Stop Cheque Request Placed',
+              message:
+                  'Your cheque book stop request has been placed successfully',
+              buttonType: ButtonType.home);
+          Navigator.of(context)
+              .pushNamed('/CommonSuccessFailedScreen', arguments: data);
+        } else {
+          if (context.mounted) {
+            AppHelper.showSnackbar(context,
+                await response.globalResponse!.executionMessage!.decrypted());
+          }
+        }
+      }
+    } catch (e) {
+      AppHelper.hideLoader(loader);
+    }
+  }
+
+  @override
+  void resendOtp(ResendCallback callback) async {
+    AppHelper.showLoader(context, loader);
+    SendOTPRes? response = await ref.read(feesGetOTPProvider(SendOTPData(
+            purpose: await OTPPurposeTypeIdConstants.stopChequeOtpPurpose
+                .encrypted(),
+            oTPType: await '1'.encrypted(),
+            oTPId: await OTPPurposeTypeIdConstants.stopChequeOtpID
+                .toString()
+                .encrypted(),
+            isOTPForCardMobile: false,
+            isResent: true,
+            appsReferenceCode: await AppHelper.appsReferenceCode(),
+            oTPReferenceCode: userOtpRefCode.isNotEmpty ? userOtpRefCode : await ''.encrypted(),
+            preTxn: null))
+        .future);
+    if (response!.globalResponse!.isValid!) {
+      callback.resendAction();
+    } else {
+      // ignore: use_build_context_synchronously
+      showCustomSnackBar(context, S.of(context).failed_process);
+    }
+    AppHelper.hideLoader(loader);
+  }
+}

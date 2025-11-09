@@ -1,0 +1,51 @@
+<svg width="354" height="170" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <g clip-path="url(#a)">
+        <rect width="354" height="170" rx="24" fill="#890754"/>
+        <g filter="url(#b)">
+            <ellipse cx="141.336" cy="136.241" rx="122.5" ry="67.5" transform="rotate(-6.481 141.336 136.241)" fill="#8A2C88"/>
+        </g>
+        <g filter="url(#c)">
+            <path d="M261.643 113.96c13.079-11.644 13.826-20.531 20.353-34.181 12.598-26.349 3.319-43.652 18.293-69.505 30.552-52.752 83.384 113.3 8.237 143.654-47.239 19.081-185.47 23.656-143.799 0 16.643-9.447 32.571-8.45 51.366-16.139 19.397-7.936 32.204-11.946 45.55-23.829Z" fill="url(#d)"/>
+        </g>
+        <g filter="url(#e)">
+            <path d="M49.148 103.596c-29.427 2.118-48.65 13.726-67.378 40.681-37.938 54.607 183.112 71.506 152.431 11.654-19.345-37.739-47.465-55.042-85.052-52.335Z" fill="#43648D"/>
+        </g>
+        <g filter="url(#f)">
+            <path d="M49.873 118.116c-24.273 1.607-40.116 10.609-55.528 31.55-31.221 42.421 151.159 55.872 125.765 9.275-16.011-29.38-39.232-42.878-70.237-40.825Z" fill="#85099E" fill-opacity=".55"/>
+        </g>
+    </g>
+    <rect x=".866" y=".866" width="352.267" height="168.267" rx="23.134" stroke="url(#g)" stroke-width="1.733"/>
+    <defs>
+        <filter id="b" x="-42.706" y="5.665" width="368.086" height="261.152" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+            <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+            <feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+            <feGaussianBlur stdDeviation="31.042" result="effect1_foregroundBlur_464_684"/>
+        </filter>
+        <filter id="c" x="105.264" y="-51.736" width="293.472" height="273.472" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+            <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+            <feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+            <feGaussianBlur stdDeviation="25.868" result="effect1_foregroundBlur_464_684"/>
+        </filter>
+        <filter id="e" x="-84.708" y="41.238" width="283.924" height="214.53" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+            <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+            <feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+            <feGaussianBlur stdDeviation="31.042" result="effect1_foregroundBlur_464_684"/>
+        </filter>
+        <filter id="f" x="-50.652" y="76.524" width="214.585" height="153.086" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+            <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+            <feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+            <feGaussianBlur stdDeviation="20.694" result="effect1_foregroundBlur_464_684"/>
+        </filter>
+        <linearGradient id="d" x1="287.447" y1="58.615" x2="267.302" y2="151.534" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#FF0095"/>
+            <stop offset="1" stop-color="#FFCDFF"/>
+        </linearGradient>
+        <linearGradient id="g" x1="0" y1="85" x2="354" y2="85" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#fff" stop-opacity=".8"/>
+            <stop offset="1" stop-color="#fff" stop-opacity=".1"/>
+        </linearGradient>
+        <clipPath id="a">
+            <rect width="354" height="170" rx="24" fill="#fff"/>
+        </clipPath>
+    </defs>
+</svg>

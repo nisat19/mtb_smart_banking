@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorPrimaryToolbar">#08974a</color>
+       <!-- Firebase Configuration -->
+    <string name="google_app_id" translatable="false">1:503266785110:android:491c31a95fd56563</string>
+    <string name="gcm_defaultSenderId" translatable="false">503266785110</string>
+    <string name="default_web_client_id" translatable="false">503266785110-ps5jk8l29t2ctap39a8lcdei80r60opa.apps.googleusercontent.com</string>
+    <string name="google_api_key" translatable="false">AIzaSyCxHYSqXyvzR31Fkf3-GQaGA_eVfnX-agk</string>
+    <string name="firebase_database_url" translatable="false">https://high-decoder-126406.firebaseio.com</string>
+    <string name="project_id" translatable="false">high-decoder-126406</string>
+    <string name="google_storage_bucket" translatable="false">high-decoder-126406.appspot.com</string>
+</resources>

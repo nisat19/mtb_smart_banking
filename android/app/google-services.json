@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "503266785110",
+    "firebase_url": "https://high-decoder-126406.firebaseio.com",
+    "project_id": "high-decoder-126406",
+    "storage_bucket": "high-decoder-126406.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:503266785110:android:491c31a95fd56563",
+        "android_client_info": {
+          "package_name": "com.mtb.mobilebanking"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "503266785110-ps5jk8l29t2ctap39a8lcdei80r60opa.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCxHYSqXyvzR31Fkf3-GQaGA_eVfnX-agk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "503266785110-2oetvv3smm0sphkmdlkej5behn36vfip.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "503266785110-2shpgdg9vqmf03bmr0nprour37e93fds.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.mtb.MTBSmsBanking"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

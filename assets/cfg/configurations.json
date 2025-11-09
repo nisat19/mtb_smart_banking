@@ -1,0 +1,9 @@
+{
+  "base_url": "https://uat.mutualtrustbank.com",
+  "base_auth": "pAg/Oe2/yj7LNfsNZ90ErNBO4ac+rwBdqaJg4JNiVyHJ9cOSiGNP5z269NlKsJe84hEdvKCt6AGZOuWn/bbR8lN40fHjVsyg/D3F2zUuWY8=",
+  "base_auth_ios": "AwEoulY3aiE8oc4jRxkm0ID8avcXPT/knAn12682bT5mvnd02cRe3Mpr1XZ9RhhlYmntVZ9dPTHbXbPIXCsIan2f+jyfSDyrXThQ9rY6ig8xFVUwmQivBQimBJ6BHtb2REcPmR3AdPnkBH16xwfd/iaBW3imKf7l6gTSp9cQtUDPsMJsC0OXIXdD5dgxEzBNpK0=",
+  "IS_PRODUCTION": false,
+  "IS_NATIVE": false,
+  "NEED_BALANCE_CHECK": true,
+  "HAS_ALTERNATIVE_SIGNATURE": false
+}
